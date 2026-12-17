@@ -1,0 +1,6 @@
+from pathlib import Path
+import subprocess,sys
+R=Path(__file__).resolve().parents[1]
+prefix=sys.argv[1] if len(sys.argv)>1 else 'VK-Performance'
+for mode in ['AGA','RTG']:
+ subprocess.run([str(R/'toolchain/vasm/vasmm68k_mot'),'-quiet','-m68030','-DFRESH_RACE=1','-DSTARTUP_FLYOVER=1','-DNATIVE_SESSION=1','-DPERF_PROFILE=1',*(['-DAGA_DIRECT_LOW=1'] if mode=='AGA' and prefix in ['VK-Direct','VK-Ground','VK-Compose','VK-Planar','VK-Scene','VK-Sampler','VK-Settings','VK-Presentation','VK-Intro'] else []),*(['-DAGA_FIXED_C2P=1'] if mode=='AGA' and prefix in ['VK-Planar','VK-Scene','VK-Sampler','VK-Settings','VK-Presentation','VK-Intro'] else []),*(['-DSCENE_PROFILE=1'] if prefix in ['VK-Scene','VK-Sampler','VK-Settings','VK-Presentation','VK-Intro'] else []),*(['-DGROUND_FAST=1','-DMEMORY_PROFILE=1'] if prefix in ['VK-Sampler','VK-Settings','VK-Presentation','VK-Intro'] else []),*(['-DPERSIST_SETTINGS=1'] if prefix in ['VK-Settings','VK-Presentation','VK-Intro'] else []),*(['-DNATIVE_PRESENTATION=1'] if prefix in ['VK-Presentation','VK-Intro'] else []),'-Fhunkexe','-kick1hunks','-Iprototype','-Iprototype/include','-Ivendor/kalms-c2p','-o','build/'+prefix+'-'+mode,'prototype/vk_live_'+mode.lower()+'.s'],cwd=R,check=True)

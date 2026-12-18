@@ -141,6 +141,7 @@ render_frame:
         movem.l (sp)+,d2-d7/a2-a6
         rts
         endif
+        include 'aga_present.s'
 set_planes:
         movem.l d0/d7/a0-a2,-(sp)
         move.l front_buffer(pc),a0
@@ -235,12 +236,7 @@ display_test:
         moveq #2,d0
         bsr profile_mark
         endif
-        jsr -270(a6)
-        move.l front_buffer(pc),d0
-        move.l back_buffer(pc),front_buffer
-        move.l d0,back_buffer
-        bsr session_apply_aga_palette
-        bsr set_planes
+        bsr aga_present
         ifd PERF_PROFILE
         moveq #3,d0
         bsr profile_mark
@@ -349,6 +345,9 @@ planar1: ds.b 64000
 copper:
 copper_beamcon:
         dc.w $1dc,$0020
+        dc.w $100,$0200,$106,0,$180,0,$106,$0200,$180,0,$106,0
+copper_gate:
+        dc.w $0001,$fffe
         dc.w $100,$0210,$102,0,$104,0,$106,0
         ; Explicit display window and sprite/palette state, independent of OS screen.
         dc.w $108,0,$10a,0,$1fc,0,$1e4,0,$10c,$0011

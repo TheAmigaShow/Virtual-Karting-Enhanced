@@ -7,7 +7,7 @@ Source and engineering notes for two Amiga 68030+ projects. Both replace the ori
 | Project | AGA | RTG |
 |---|---|---|
 | [Virtual Karting](virtualkarting/README.md) · Final | 320×200, PAL/NTSC switch, direct 2×2 conversion | Variable resolution, direct indexed buffers on compatible Picasso96 and CyberGraphX drivers, buffered fallback |
-| [Virtual Karting II](virtualkarting2/README.md) · Preview 08 | Direct 2×2 conversion, planar cockpit and HUD, paired sky rows | Indexed screen requester, widescreen rendering, Fast RAM surface and graphics.library presentation |
+| [Virtual Karting II](virtualkarting2/README.md) · Preview 10 | Direct 2×2 conversion, planar cockpit and HUD, paired sky rows | Indexed screen requester, widescreen rendering, Fast RAM surface and graphics.library presentation |
 
 ## Explore the implementation
 

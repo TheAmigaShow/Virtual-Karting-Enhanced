@@ -12,10 +12,22 @@ def read(name,d=N):
 aga=read('AGA')
 aga=aga[:aga.index('; Flyovers have no full-resolution HUD')]+"        include 'aga_display.s'\n"+aga[aga.index('        ifd NATIVE_PRESENTATION',aga.index('resolution_c2p:')):]
 aga=sub(aga,"include 'race_frame1x1.s'","include 'aga_frame.s'")
+# One atomic Copper WAIT hides both plane and palette changes.
+aga=sub(aga,'set_planes:',"        include 'aga_present.s'\nset_planes:")
+aga=sub(aga,'        dc.w $100,$0210,$102,0,$104,0,$106,0',"""        dc.w $100,$0200,$106,0,$180,0,$106,$0200,$180,0,$106,0
+copper_gate:
+        dc.w $0001,$fffe
+        dc.w $100,$0210,$102,0,$104,0,$106,0""")
+aga=sub(aga,"""        jsr -270(a6)
+        move.l front_buffer(pc),d0
+        move.l back_buffer(pc),front_buffer
+        move.l d0,back_buffer
+        bsr session_apply_aga_palette
+        bsr set_planes""","        bsr aga_present")
 emit('AGA',aga)
 emit('aga_overlay',read('planar_overlay',P).replace('live_heads','heads').replace('live_pairs','pairs'))
 frame=read('race_frame1x1').split('; Materialise a full chunky frame')[0]
-frame=sub(frame,"include 'scene_low.s'","include 'aga_low.s'")
+frame=sub(frame,"include 'vk2_low.s'","include 'aga_low.s'")
 frame=sub(frame,'''        ifd AGA_DIRECT_LOW
         tst.b resolution_active
         bne .frame_done''','''        ifd AGA_DIRECT_LOW
@@ -42,7 +54,7 @@ frame=sub(frame,'        bsr live_sky_row','''        ifd VK2_SKY_PAIR
         endif
         bsr live_sky_row''')
 emit('aga_frame',frame)
-low=read('scene_low',P)
+low=read('vk2_low')
 low=sub(low,'''        ifd AGA_DIRECT_LOW
         rts''','''        ifd AGA_DIRECT_LOW
         ; Last race frame must include its HUD behind the results panel.

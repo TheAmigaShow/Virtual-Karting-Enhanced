@@ -5,7 +5,7 @@ from cpu_hunks import load_hunks
 from unicorn import UC_HOOK_CODE
 from unicorn.m68k_const import *
 root=Path('original/VirtualKarting2AGACD/data')
-def trace(track,X,Y,a,height=7000,horizon=0,rivals=None):
+def trace(track,X,Y,a,height=7000,horizon=0,rivals=None,depth_sort=False):
  u,b=load_hunks(root/'VK2')
  m=b[0]
  def put(off,v):u.mem_write(m+off,struct.pack('>I',v&0xffffffff))
@@ -22,10 +22,11 @@ def trace(track,X,Y,a,height=7000,horizon=0,rivals=None):
   for j,record in enumerate(rivals):
    assert len(record)==64
    u.mem_write(m+0x1479a+64*j,record)
- draws=[];counts=[]
+ draws=[];counts=[];depths=[]
  def capture(u,p,size,user):
   if p==m+0x15a4e:
    v=struct.unpack('>20i8B',u.mem_read(m+0x15d18,88))
+   depths.append(struct.unpack(">i",u.mem_read(read(0x1179c)-4,4))[0])
    draws.append((v,bytes(u.mem_read(v[1]-1,v[17]*v[18]+2))))
   else:counts.append((hex(p-m),read(0x15994), (read(0x1179c)-m-0x117a0)//16))
  for off in [0x15a4e,0x11700,0x14e18,0x15be4]:u.hook_add(UC_HOOK_CODE,capture,begin=m+off,end=m+off)
@@ -39,6 +40,7 @@ def trace(track,X,Y,a,height=7000,horizon=0,rivals=None):
   print(hex(u.reg_read(UC_M68K_REG_PC)-m)); raise
  raw=bytes(u.mem_read(0x300000,25600))
  ref=b''.join(raw[j+48:j+208] for j in range(0,25600,256))
+ if depth_sort:draws=[draws[i] for i in sorted(range(len(draws)),key=depths.__getitem__,reverse=True)]
  return draws,counts,ref
 if __name__=='__main__':
  d,c,r=trace(1,38,680,0)

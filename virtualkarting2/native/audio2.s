@@ -97,7 +97,7 @@ native_audio_open:
 .done:
         movem.l (sp)+,d2-d7/a2-a6
         rts
-native_audio_update:
+sfx_apply:
         tst.b audio_enabled
         beq .return
         movem.l d2-d7/a2-a6,-(sp)
@@ -113,18 +113,15 @@ native_audio_update:
 .channel:
         cmp.l #2,d7
         beq .next
+        lea sfx_current,a0
         move.l d7,d0
-        lsl.l #4,d0
-        lea custom_shadow+$a0,a0
-        adda.l d0,a0
+        cmp.l #3,d0
+        bne .index
+        subq.l #1,d0
+.index:
+        lea (a0,d0.l*4),a0
         moveq #0,d2
-        move.w 6(a0),d2
-        tst.l d7
-        bne .raw
-        tst.w pitch_out
-        beq .raw
-        move.w pitch_out,d2
-.raw:
+        move.w (a0),d2
         cmp.w #124,d2
         bhs .period
         move.w #300,d2
@@ -132,7 +129,7 @@ native_audio_update:
         moveq #0,d3
         tst.l d6
         beq .volume
-        move.w 8(a0),d3
+        move.w 2(a0),d3
         cmp.w #64,d3
         bls .volume
         moveq #64,d3
@@ -165,16 +162,14 @@ native_audio_update:
         tst.l d6
         bne .effects
         bsr native_audio_stop_effect
-        clr.b audio_effect_pending
         bra .done
 .effects:
-        tst.b audio_effect_pending
+        tst.l sfx_current+12
         beq .done
-        clr.b audio_effect_pending
         tst.l d6
         beq .done
         bsr native_audio_stop_effect
-        move.l audio_effect_table,a3
+        move.l sfx_current+12,a3
         move.l (a3),d5
         cmp.l #48,d5
         bhi .done

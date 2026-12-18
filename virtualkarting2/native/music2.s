@@ -26,7 +26,7 @@ session_sound_update:
         beq .steady
         cmp.l #5,music_owner
         bne .not_effects
-        bsr native_audio_close
+        bsr sfx_end
 .not_effects:
         tst.b music_installed
         beq .switch
@@ -41,7 +41,7 @@ session_sound_update:
         move.l d7,music_owner
         cmp.l #5,d7
         bne .music
-        bsr native_audio_open
+        bsr sfx_begin
         bra .steady
 .music:
         bgt .done
@@ -88,7 +88,7 @@ session_sound_update:
         rts
 session_sound_close:
         movem.l d2-d7/a2-a6,-(sp)
-        bsr native_audio_close
+        bsr sfx_end
         tst.b music_installed
         beq .free
         lea $dff000,a6

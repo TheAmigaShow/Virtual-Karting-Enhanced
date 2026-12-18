@@ -62,6 +62,7 @@ sky_cache_load:
         dc.l rtgv_surface_open,rtgv_player_open,rtgv_hud_open,rtgv_skymap,rtg_sky_map
         dc.l rtgv_present_frame,rtgv_framebuffer,rtgv_pending_palette
 '''+s[s.index('        section rtgv_scene_state'):]+'\nsky_cache: ds.b 45440\n'
+s=s.replace('lea parts,a4','lea depth_order,a4').replace('.object:\n        move.l d7,-(sp)', '.object:\n        move.l (a4),a0\n        move.l d7,-(sp)').replace('move.l (a4),-(sp)','move.l (a0),-(sp)').replace('pea 76(a4)','pea 76(a0)').replace('move.l a4,-(sp)','move.l a0,-(sp)').replace('lea 84(a4),a4','addq.l #8,a4')
 write('rtg_scene_bridge',s)
 s=read('mipmap_notice')
 s='        section code,code\n'+s[s.index('mip_notice_rtg:'):s.index('        else\nmip_notice_aga:')].replace('live_frame_config','config')

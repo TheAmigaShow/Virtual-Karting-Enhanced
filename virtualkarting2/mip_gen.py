@@ -37,6 +37,10 @@ for i in range(6):
 for name in ('ground_fast.s','span_low.s'):
  Path('native',name).write_text((P/name).read_text())
 s=(V/'prototype/race_frame1x1.s').read_text().replace('ifd GROUND_FAST','ifd VK2_FILTER')
-Path('native/race_frame1x1.s').write_text(s)
+def ordered(source):
+ assert source.count('        adda.l #84,a4')==1
+ return source.replace('.object:\n        move.l a4,a0','.object:\n        move.l (a4),a0').replace('        adda.l #84,a4','        addq.l #8,a4').replace('pointer to 84-byte states','pointer to (part address, depth) pairs').replace('original submission order','stable far-to-near order')
+Path('native/race_frame1x1.s').write_text(ordered(s).replace("include 'scene_low.s'","include 'vk2_low.s'"))
+Path('native/vk2_low.s').write_text(ordered((V/'prototype/scene_low.s').read_text()))
 s=(P/'mipmap.s').read_text()
 Path('native/mip_select.s').write_text(s[s.index('mip_select:'):s.index('rtg_ground_mip1:')])

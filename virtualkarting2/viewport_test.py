@@ -46,14 +46,16 @@ def check(mode,w,h):
   uc.reg_write(UC_M68K_REG_D0,addr)
   sp=uc.reg_read(UC_M68K_REG_A7);uc.reg_write(UC_M68K_REG_PC,rd(sp));uc.reg_write(UC_M68K_REG_A7,sp+4)
  u.hook_add(UC_HOOK_CODE,alloc,begin=0xe10000-684,end=0xe10000-684)
- for routine in [op,po,ho]:
+ fast=(w,h)==(320,200)
+ for routine in ([op] if fast else [op,po,ho]):
   call(routine);assert u.reg_read(UC_M68K_REG_D0)
- u.mem_write(0xbf0004,struct.pack('>II',layout,sky));call(skymap)
+ if fast:u.mem_write(legacy,b"\xff")
+ else:u.mem_write(0xbf0004,struct.pack('>II',layout,sky));call(skymap)
  call(setup);call(start);go(68);call(present)
  def capture(name):
   call(present)
-  assert rd(fb)==rd(surf)
-  frame=b''.join(bytes(u.mem_read(rd(surf)+j*rd(layout+8),w)) for j in range(h))
+  assert rd(fb)==(dst if fast else rd(surf))
+  frame=b''.join(bytes(u.mem_read(rd(fb)+j*rd(layout+8),w)) for j in range(h))
   assert len(set(frame))>25
   for a in guards:assert u.mem_read(a,256)==b'!'*256
   Path(f'build/{w}x{h}-{name}.bin').write_bytes(frame)
@@ -66,4 +68,4 @@ def check(mode,w,h):
  for _ in range(35):call(step)
  call(paint);capture('game')
  key(2);key(130);call(paint);capture('low')
-for w,h in [(640,480),(854,480),(320,256),(320,240),(1920,1080),(641,481)]:check('RTG',w,h)
+for w,h in [(320,200),(640,480),(854,480),(320,256),(320,240),(1920,1080),(641,481)]:check('RTG',w,h)

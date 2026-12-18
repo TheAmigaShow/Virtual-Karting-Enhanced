@@ -1,6 +1,6 @@
 # Building locally
 
-These projects integrate new rendering and display code with the original games. This checkout preserves the source for VK1 Final and VK2 Preview 08. A clean clone contains no playable games. The original installation media alone are insufficient for the assembly step. The historical preparation process also used a captured VK1 race state, generated tables and locally compiled 68k includes.
+These projects integrate new rendering and display code with the original games. This checkout preserves the source for VK1 Final and VK2 Preview 10. A clean clone contains no playable games. The original installation media alone are insufficient for the assembly step. The historical preparation process also used a captured VK1 race state, generated tables and locally compiled 68k includes.
 
 ## Inspect the source without game files
 

@@ -1,4 +1,5 @@
         section code,code
+        include 'sfx_task.s'
         include 'audio2.s'
         include 'music2.s'
         section code,code

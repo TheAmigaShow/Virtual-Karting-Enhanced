@@ -49,18 +49,19 @@ rtgv_render_scene_body:
         beq .hud
 
 .count:
-        lea parts,a4
+        lea depth_order,a4
 .object:
+        move.l (a4),a0
         move.l d7,-(sp)
         pea race_track_lut
-        move.l (a4),-(sp)
-        pea 76(a4)
-        move.l a4,-(sp)
+        move.l (a0),-(sp)
+        pea 76(a0)
+        move.l a0,-(sp)
         move.l rtgv_surface,-(sp)
         pea rtgv_layout
         jsr rtg_scene_object
         lea 28(sp),sp
-        lea 84(a4),a4
+        addq.l #8,a4
         subq.l #1,d6
         bne .object
 .hud:

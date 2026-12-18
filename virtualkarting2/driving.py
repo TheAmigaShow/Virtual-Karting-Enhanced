@@ -11,6 +11,7 @@ def image(g):
  cam=g.track,256+s[3]/2**20,512-s[4]/2**20,s[5]
  draws,counts,ref=trace(*cam,horizon=s[6],rivals=g.opponents())
  assert composite(draws,1,b'\xaa'*16000)==ref
+ draws,_,_=trace(*cam,horizon=s[6],rivals=g.opponents(),depth_sort=True)
  buf=composite(draws,2,terrain(cam,2,s[6]))
  bg=b''.join(buf[j:j+320] for j in reversed(range(0,len(buf),320))).translate(tracklut)
  result=g.paint(bg,verify=True)

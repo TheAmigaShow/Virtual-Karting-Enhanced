@@ -46,7 +46,7 @@ def check(mode):
    if t==47:
     assert u.mem_read(bufaddr,174080)==Path(f'build/track{i}.mips').read_bytes()
     cam=g.track,256+s[3]/2**20,512-s[4]/2**20,s[5]
-    draws,_,_=trace(*cam,horizon=s[6],rivals=g.opponents())
+    draws,_,_=trace(*cam,horizon=s[6],rivals=g.opponents(),depth_sort=True)
     for k in (1,2):
      key(k);key(k+128)
      frames=[]

@@ -51,6 +51,12 @@ live_render:
         bne .sound
         tst.b restart_pending
         beq .ticks
+        ; Join before restoring the original sample descriptor tables.
+        cmp.l #5,music_owner
+        bne .reset
+        bsr sfx_end
+        move.l #-1,music_owner
+.reset:
         clr.b flyover_active
         bsr reset_engine
         bsr race_audio_reset
@@ -62,6 +68,15 @@ live_render:
         clr.l clock_accum
         move.l #1,live_due_ticks
 .ticks:
+        ; Establish SFX ownership before the first physics batch.
+        cmp.l #5,music_owner
+        beq .ready
+        tst.b flyover_active
+        bne .ready
+        cmp.b #5,sound_choice
+        bne .ready
+        bsr session_sound_update
+.ready:
         move.l live_due_ticks,d7
         beq .draw
         subq.l #1,d7
@@ -104,6 +119,7 @@ step:
         move.b hazard_this_tick,hazard_held
         jsr engine+$c0a8
         bsr pitch_tick
+        bsr sfx_publish
 .done:
         rts
 paint:
@@ -143,9 +159,28 @@ capture_part:
         move.l config+40,d0
         cmp.l #256,d0
         bhs .done
+        ; Insert visible parts far to near. Keep equal depths in submission
+        ; order so multi-part artwork stays intact. Only move 8-byte entries.
+        move.l engine+$1179c,a0
+        move.l -4(a0),d1
+        lea depth_order,a0
+        lea (a0,d0.l*8),a1
+.scan:
+        cmpa.l a0,a1
+        beq.s .insert
+        cmp.l -4(a1),d1
+        ble.s .insert
+        move.l -8(a1),(a1)
+        move.l -4(a1),4(a1)
+        subq.l #8,a1
+        bra.s .scan
+.insert:
+        move.l d1,4(a1)
+        move.l a1,a0
         mulu.w #84,d0
         lea parts,a1
         adda.l d0,a1
+        move.l a1,(a0)
         lea engine+$15d1c,a0
         moveq #20,d1
 .copy:
@@ -159,7 +194,7 @@ get_pairs:
         include 'pairs.s'
 config:
         dc.l engine+$c1b0,h16,h7+$5000,0,chunky,race_track_lut
-        dc.l heads,hud_lut,pairs,cockpit_lut,0,parts
+        dc.l heads,hud_lut,pairs,cockpit_lut,0,depth_order
 session_phase: dc.l 3
 flyover_active: dc.b 0
 session_event: dc.b 0
@@ -172,6 +207,7 @@ heads: ds.l 8
 pairs: ds.b 60
 empty_sprite: ds.b 16
 parts: ds.b 84*256
+depth_order: ds.b 8*256
 live_affine_config: ds.l 20
 session_key_held: ds.b 128
         section code,code

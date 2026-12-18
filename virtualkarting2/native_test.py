@@ -47,7 +47,7 @@ def check(mode):
    key(2);key(130);call(paint)
    assert u.mem_read(res,1)==b'\1'
    cam=g.track,256+s[3]/2**20,512-s[4]/2**20,s[5]
-   draws,_,_=trace(*cam,horizon=s[6],rivals=g.opponents())
+   draws,_,_=trace(*cam,horizon=s[6],rivals=g.opponents(),depth_sort=True)
    buf=composite(draws,1,terrain(cam,1,s[6]))
    bg=b''.join(bytes(v for v in buf[j:j+160] for _ in range(2))*2 for j in reversed(range(0,16000,160))).translate(tracklut)
    low=g.paint(bg)

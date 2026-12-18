@@ -378,3 +378,70 @@ and run1 through run3. At the two driving poses median paint plus C2P
 fell by 48.5% and 52.5% in 2x2. Direct conversion produced most of the
 gain. 1x1 savings were smaller at 3.5% and 6.1%. No physical 030 or
 WinUAE measurements. Chip RAM contention may change the overlay cost.
+
+## Preview 09 • Sprite depth and AGA presentation
+
+VK2 builds the scenery list at +13eb6, appends rivals at +146e6 and
+projects sequentially at +11716. Capture the signed depth from the
+previous record's last long via +1179c. Insert visible parts into a
+stable descending table of address/depth pairs (2048 bytes). Equal
+depth preserves multipart order. Both sizes and RTG native viewports
+iterate the same list. Collision and simulation are unchanged.
+
+depth_test.py reproduces circuit 1, 57 throttle ticks, pixel (220,122).
+Both modes match independent sorted reference frames. Track checks
+cover six courses, both sample sizes and three filter levels.
+
+AGA checks the beam after WaitTOF, committing during lines 8 to 22
+with interrupts masked for the pointer update. A Copper WAIT stops
+the display at black for palette changes while the next list is built.
+RTG already hides palette changes around WriteChunkyPixels. Its 320x200
+shortcut and other viewport paths were tested separately. AROS smoke
+runs reached the menu, race and shell on both builds. The intermittent
+WinUAE breakup remains unconfirmed. No hardware timing measurements.
+
+## Preview 10 • Independent 50 Hz race audio
+
+The shared 68030 producer in native/bridge.s publishes after pitch_tick.
+native/sfx_task.s owns an Exec task (priority 5, 8192-byte stack) and
+its own timer.device UNIT_MICROHZ port. Each deadline advances 20 ms.
+It subtracts service time and resynchronises on a missed deadline.
+PAL, NTSC and RTG presentation have no role in scheduling.
+
+Each 16-byte entry carries three period/volume pairs and the original
+effect sequence address. Forbid/Permit protects the eight-slot queue.
+Use actual intermediate physics states, including existing Q8 smoothing,
+to avoid inventing intermediate pitch values. Empty holds the last DMA
+loop settings. Overflow discards the oldest entry. Effects on different
+ticks survive catch-up, while the last trigger within a tick wins and
+new effects still replace channel 2 playback. Music stays exclusive.
+
+Only the audio owner opens, updates and closes audio.device. The game
+waits for shutdown before switching to PTPlayer, restoring engine data
+or unloading. Timer/task startup failure falls back to frame updates.
+A simulation freeze still stops new audio states, with catch-up limited
+to eight ticks by live_clock.s.
+
+### Reproduction and measurements
+
+Run sfx_test.py AGA and RTG separately for assembled producer/consumer,
+counter wrap, overload, events and signal failure. test_requests.py
+checks the original samples, request parameters and teardown.
+Native, depth, track, viewport, requester, menu, save, pitch and flight
+checks passed. Clean assembly from source plus prepared inputs matched
+both executable hashes.
+
+Under FS-UAE/AROS, run sh audio_stall10.sh followed by
+PREFIX=Stall DIR=Stall10 python3 audio_smoke10.py AGA RTG.
+Only this instrumented build waits four refreshes before each race paint.
+The two right columns count work within those intentional waits.
+
+| Build | Pauses | Snapshots consumed during pauses | Period/volume commands during pauses |
+| --- | ---: | ---: | ---: |
+| AGA | 147 | 576 | 295 |
+| RTG | 141 | 552 | 296 |
+
+No fallback or ring overflow on either instrumented run. The entire
+runs consumed 720 of 723 AGA and 712 of 717 RTG snapshots. Pending
+updates are discarded at ownership changes. Counts are observations
+from scripted drives and depend on timing. No hardware or WinUAE tests.

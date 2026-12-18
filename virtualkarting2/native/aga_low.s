@@ -67,11 +67,11 @@ scene_low:
         move.l 44(a3),a4
         subq.l #1,d7
 .object:
-        move.l a4,a0
+        move.l (a4),a0
         lea scene_low_buffer,a1
         move.l a5,a2
         bsr scale_low_topdown_mapped
-        adda.l #84,a4
+        addq.l #8,a4
         dbra d7,.object
 .expand:
         ifd SCENE_PROFILE

@@ -1,10 +1,10 @@
 ; 68030 per-frame bridge: evolving original state -> 320x200 indexed Fast RAM.
 ; a0 -> ten pointers: camera, trig, texture, original 256x100 buffer,
 ; destination, track LUT256, HUD heads8, HUD LUT128, cockpit descriptors3,
-; cockpit LUT16, followed by object count and pointer to 84-byte states. Source assets and pointers must remain valid for this call.
+; cockpit LUT16, followed by object count and pointer to (part address, depth) pairs. Source assets and pointers must remain valid for this call.
 ; Uses a normal CPU stack. Preserves d2-d7/a2-a6. No hardware/OS access.
 ; Ground and scaled objects are sampled at 1x1; clean sky art is doubled.
-; Draw objects in original submission order, before palette remap and HUD.
+; Draw objects in stable far-to-near order, before palette remap and HUD.
         section code,code
         dc.l race_frame1x1
 race_frame1x1:
@@ -104,11 +104,11 @@ race_frame1x1:
         move.l 44(a3),a4
         subq.l #1,d7
 .object:
-        move.l a4,a0
+        move.l (a4),a0
         move.l 16(a3),a1
         move.l a5,a2
         bsr scale_1x1_topdown_mapped
-        adda.l #84,a4
+        addq.l #8,a4
         dbra d7,.object
 .objects_done:
         ifd SCENE_PROFILE
@@ -170,7 +170,7 @@ race_frame1x1:
         include 'hud_composite.s'
         include 'scaler1x1.s'
 
-        include 'scene_low.s'
+        include 'vk2_low.s'
 
 ; Materialise a full chunky frame only when results need the frozen background.
         ifd AGA_DIRECT_LOW

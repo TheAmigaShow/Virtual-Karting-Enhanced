@@ -445,3 +445,11 @@ No fallback or ring overflow on either instrumented run. The entire
 runs consumed 720 of 723 AGA and 712 of 717 RTG snapshots. Pending
 updates are discarded at ownership changes. Counts are observations
 from scripted drives and depend on timing. No hardware or WinUAE tests.
+
+## Final • Chrome title
+
+The final AGA and RTG executables use the VK1 chrome lettering below
+the II at (134, 176), sized to 120 × 12 pixels. Both title screens
+retain the original palette and creator credit. Each executable differs
+from Preview 10 only at 1,309 title pixels. The reference hashes identify
+the final executables. The earlier build remains preserved locally.

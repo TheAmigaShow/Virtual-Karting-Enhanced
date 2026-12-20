@@ -1,6 +1,6 @@
 # Building locally
 
-These projects integrate new rendering and display code with the original games. This checkout preserves the source for VK1 Final and VK2 Preview 10. A clean clone contains no playable games. The original installation media alone are insufficient for the assembly step. The historical preparation process also used a captured VK1 race state, generated tables and locally compiled 68k includes.
+These projects integrate new rendering and display code with the original games. This checkout preserves the source for VK1 Final and VK2 Final. A clean clone contains no playable games. The original installation media alone are insufficient for the assembly step. The historical preparation process also used a captured VK1 race state, generated tables and locally compiled 68k includes.
 
 ## Inspect the source without game files
 
@@ -51,3 +51,7 @@ The assembly check used the prepared inputs from the original development worksp
 ```sh
 (cd out && sha256sum -c ../inputs/reference.sha256)
 ```
+
+## VK2 final title asset
+
+Both VK2 targets use the prepared `virtualkarting2/build/menu1.bin` from the final build. An older copy produces a different executable hash. To regenerate this bitmap in a prepared private workspace, place the VK1 wordmark at `virtualkarting/artwork/enhanced-classic.png` and run `python3 menu_gen.py` from `virtualkarting2` with the decoded menu inputs, Pillow, NumPy and ImageMagick’s `convert` available. The assembly step uses the prepared bitmap directly.

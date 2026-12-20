@@ -1,11 +1,13 @@
 """Assemble indexed VK2 screens with their original per-screen colour tables."""
 from art import *
+from title_badge import stamp_title
 import struct
 V=Path('../virtualkarting')
 data=['        section menu_assets,data','menu_images: dc.l '+','.join('screen'+str(i) for i in range(7)),
       'palettes: dc.l '+','.join('palette'+str(i) for i in range(8))]
 white=[];black=[]
 for i,im in enumerate(arts):
+ if i==1:stamp_title(im)
  pal=bytes(im.getpalette())
  brightness=lambda n:sum(pal[3*n:3*n+3])
  white.append(max(range(256),key=brightness));black.append(min(range(256),key=brightness))
